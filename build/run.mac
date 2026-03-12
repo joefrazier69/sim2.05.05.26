@@ -1,0 +1,9 @@
+# ==========================================================
+# run.mac — EMULSION batch production run
+# 10-100 MeV neutrons, 10000 events
+# Usage: ./emulsion run.mac
+# ==========================================================
+
+/run/numberOfThreads 8
+/run/initialize
+/run/beamOn 100000
