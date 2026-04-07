@@ -29,7 +29,7 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
 
     // =========================================================
     // Check if current step is inside an emulsion layer
-    // Volumes named: "EmulsionLayer1" ... "EmulsionLayer31"
+    // Volumes named: "EmulsionLayer1", "EmulsionLayer2"
     // =========================================================
     G4bool inEmulsion = (volName.find("EmulsionLayer") != std::string::npos);
 
@@ -38,7 +38,7 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
     {
         G4String numStr = volName.substr(13);
         layerIndex = std::stoi(numStr) - 1;
-        if (layerIndex < 0 || layerIndex >= 31) layerIndex = -1;
+        if (layerIndex < 0 || layerIndex >= 2) layerIndex = -1;
     }
 
     // =========================================================
@@ -88,13 +88,9 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
                    << " | parentID=" << track->GetParentID()
                    << G4endl;
 
-            // ── KEY FIX ───────────────────────────────────────
-            // Accept ANY secondary proton (parentID > 0)
-            // This catches all process name variants:
-            //   "hadElastic", "hElastic", "neutronInelastic", etc.
-            // In emulsion the dominant source is n-p elastic
-            // but we let the kinematics filter in EventAction.
-            if (track->GetParentID() > 0)
+            // Accept ONLY protons from n-p elastic scattering
+            // Rejects nuclear reaction protons from C(n,p), N(n,p), O(n,p) etc.
+            if (track->GetParentID() > 0 && proc == "hadElastic")
             {
                 fNPElasticOccurred       = true;
                 fProtonCreatedInEmulsion  = true;
@@ -126,7 +122,7 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
             fProtonTrackLength += stepLen;
             fProtonEndPoint = step->GetPostStepPoint()->GetPosition();
 
-            if (layerIndex >= 0 && layerIndex < 31)
+            if (layerIndex >= 0 && layerIndex < 2)
                 fTrackLengthLayer[layerIndex] += stepLen;
         }
     }
@@ -150,6 +146,6 @@ void SteppingAction::Reset()
     fProtonStartSet             = false;
     fInteractionLayer           = -1;
 
-    for (G4int i = 0; i < 31; i++)
+    for (G4int i = 0; i < 2; i++)
         fTrackLengthLayer[i] = 0.;
 }

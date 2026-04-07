@@ -33,9 +33,9 @@ public:
     G4double      GetMaxdEdx()                     const { return fMaxdEdx; }
     G4ThreeVector GetBraggPeakPosition()           const { return fBraggPeakPosition; }
 
-    // ── Per-layer track lengths (31 emulsion layers) ──────────
+    // ── Per-layer track lengths (2 emulsion layers) ───────────
     G4double      GetTrackLengthLayer(G4int i)     const {
-        if (i >= 0 && i < 31) return fTrackLengthLayer[i];
+        if (i >= 0 && i < 2) return fTrackLengthLayer[i];
         return 0.;
     }
 
@@ -64,14 +64,14 @@ private:
     G4double      fMaxdEdx;
     G4ThreeVector fBraggPeakPosition;
 
-    // Per-layer track lengths — 31 emulsion layers (0-based)
-    G4double      fTrackLengthLayer[31];
+    // Per-layer track lengths — 2 emulsion layers (0-based)
+    G4double      fTrackLengthLayer[2];
 
     // Flags
     G4bool        fNPElasticOccurred;
     G4bool        fProtonCreatedInEmulsion;
     G4bool        fProtonStartSet;
-    G4int         fInteractionLayer;   // 0-based: 0=layer1 ... 30=layer31
+    G4int         fInteractionLayer;   // 0-based: 0=layer1, 1=layer2
 };
 
 #endif

@@ -32,7 +32,6 @@ public:
     void FillEndZ        (G4double val);
     void FillTrackPlate1 (G4double val);
     void FillTrackPlate2 (G4double val);
-    void FillTrackPlate3 (G4double val);
     void AddNtupleRow    ();
 
 private:

@@ -1,7 +1,7 @@
 CMakeFiles/emulsion.dir/src/DetectorConstruction.cc.o: \
- /home/murat/Documents/400/sim2/src/DetectorConstruction.cc \
+ /home/murat/Documents/400/sim2.12.03.26/src/DetectorConstruction.cc \
  /usr/include/stdc-predef.h \
- /home/murat/Documents/400/sim2/include/DetectorConstruction.hh \
+ /home/murat/Documents/400/sim2.12.03.26/include/DetectorConstruction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4VUserDetectorConstruction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/globals.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4ios.hh \

@@ -25,10 +25,9 @@ void RunAction::BookHistograms()
     auto* am = G4AnalysisManager::Instance();
 
     // 0. Incident neutron beam energy — filled every event
-    //    This shows the full Landau input spectrum
     fHID_Beam = am->CreateH1("hBeamEnergy",
-        "Incident Neutron Energy (Landau); E_{n} [MeV]; Counts",
-        200, 0., 110.);
+        "Incident Neutron Energy (Watt); E_{n} [MeV]; Counts",
+        200, 0., 15.);
 
     // 1. Recoil proton energy (0-100 MeV)
     fHID_Ep = am->CreateH1("h_Ep",
@@ -66,23 +65,22 @@ void RunAction::BookNtuple()
     auto* am = G4AnalysisManager::Instance();
     fNtupleID = am->CreateNtuple("EMULSION", "Emulsion detector data");
 
-    am->CreateNtupleDColumn(fNtupleID, "Ep");
-    am->CreateNtupleDColumn(fNtupleID, "En_reco");
-    am->CreateNtupleDColumn(fNtupleID, "En_true");
-    am->CreateNtupleDColumn(fNtupleID, "theta_p");
-    am->CreateNtupleDColumn(fNtupleID, "TrackLength");
-    am->CreateNtupleDColumn(fNtupleID, "Edep");
-    am->CreateNtupleDColumn(fNtupleID, "MaxdEdx");
-    am->CreateNtupleIColumn(fNtupleID, "Plate");
-    am->CreateNtupleDColumn(fNtupleID, "StartX");
-    am->CreateNtupleDColumn(fNtupleID, "StartY");
-    am->CreateNtupleDColumn(fNtupleID, "StartZ");
-    am->CreateNtupleDColumn(fNtupleID, "EndX");
-    am->CreateNtupleDColumn(fNtupleID, "EndY");
-    am->CreateNtupleDColumn(fNtupleID, "EndZ");
-    am->CreateNtupleDColumn(fNtupleID, "L_Plate1");
-    am->CreateNtupleDColumn(fNtupleID, "L_Plate2");
-    am->CreateNtupleDColumn(fNtupleID, "L_Plate3");
+    am->CreateNtupleDColumn(fNtupleID, "Ep");          // col 0
+    am->CreateNtupleDColumn(fNtupleID, "En_reco");     // col 1
+    am->CreateNtupleDColumn(fNtupleID, "En_true");     // col 2
+    am->CreateNtupleDColumn(fNtupleID, "theta_p");     // col 3
+    am->CreateNtupleDColumn(fNtupleID, "TrackLength"); // col 4
+    am->CreateNtupleDColumn(fNtupleID, "Edep");        // col 5
+    am->CreateNtupleDColumn(fNtupleID, "MaxdEdx");     // col 6
+    am->CreateNtupleIColumn(fNtupleID, "Plate");       // col 7
+    am->CreateNtupleDColumn(fNtupleID, "StartX");      // col 8
+    am->CreateNtupleDColumn(fNtupleID, "StartY");      // col 9
+    am->CreateNtupleDColumn(fNtupleID, "StartZ");      // col 10
+    am->CreateNtupleDColumn(fNtupleID, "EndX");        // col 11
+    am->CreateNtupleDColumn(fNtupleID, "EndY");        // col 12
+    am->CreateNtupleDColumn(fNtupleID, "EndZ");        // col 13
+    am->CreateNtupleDColumn(fNtupleID, "L_Plate1");    // col 14
+    am->CreateNtupleDColumn(fNtupleID, "L_Plate2");    // col 15
 
     am->FinishNtuple(fNtupleID);
 }
@@ -95,8 +93,9 @@ void RunAction::BeginOfRunAction(const G4Run* run)
     G4cout << G4endl;
     G4cout << "=====================================================" << G4endl;
     G4cout << "  EMULSION SIMULATION — RUN " << run->GetRunID() << G4endl;
-    G4cout << "  Neutron energy : Landau (peak ~12 MeV, tail 100 MeV)" << G4endl;
-    G4cout << "  Material       : Kodak NTE Type A (3.3 g/cm3)" << G4endl;
+    G4cout << "  Neutron energy : Watt fission (peak ~0.72 MeV, mean ~2 MeV)" << G4endl;
+    G4cout << "  Material       : OPERA/Fuji emulsion (2.71 g/cm3)" << G4endl;
+    G4cout << "  Geometry       : Boron(1um)+Emul(70um)+Base(210um)+Emul(70um)" << G4endl;
     G4cout << "  Output         : EMULSION_output.root" << G4endl;
     G4cout << "=====================================================" << G4endl;
 }
@@ -188,10 +187,6 @@ void RunAction::FillTrackPlate1(G4double v) {
 void RunAction::FillTrackPlate2(G4double v) {
     auto* am = G4AnalysisManager::Instance();
     if (fNtupleID  >= 0) am->FillNtupleDColumn(fNtupleID, 15, v/mm);
-}
-void RunAction::FillTrackPlate3(G4double v) {
-    auto* am = G4AnalysisManager::Instance();
-    if (fNtupleID  >= 0) am->FillNtupleDColumn(fNtupleID, 16, v/mm);
 }
 void RunAction::AddNtupleRow() {
     auto* am = G4AnalysisManager::Instance();

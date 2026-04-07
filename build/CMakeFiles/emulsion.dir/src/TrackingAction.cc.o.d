@@ -1,7 +1,7 @@
 CMakeFiles/emulsion.dir/src/TrackingAction.cc.o: \
- /home/murat/Documents/400/sim2/src/TrackingAction.cc \
+ /home/murat/Documents/400/sim2.12.03.26/src/TrackingAction.cc \
  /usr/include/stdc-predef.h \
- /home/murat/Documents/400/sim2/include/TrackingAction.hh \
+ /home/murat/Documents/400/sim2.12.03.26/include/TrackingAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4UserTrackingAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4Track.hh \
  /usr/include/c++/13/cmath /usr/include/c++/13/bits/requires_hosted.h \
@@ -369,5 +369,7 @@ CMakeFiles/emulsion.dir/src/TrackingAction.cc.o: \
  /usr/local/geant4/11.2.1/include/Geant4/G4Proton.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4Ions.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4Neutron.hh \
+ /usr/local/geant4/11.2.1/include/Geant4/G4Gamma.hh \
+ /usr/local/geant4/11.2.1/include/Geant4/G4Electron.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4ios.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4SystemOfUnits.hh

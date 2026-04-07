@@ -1,7 +1,7 @@
 CMakeFiles/emulsion.dir/src/PrimaryGenerator.cc.o: \
- /home/murat/Documents/400/sim2/src/PrimaryGenerator.cc \
+ /home/murat/Documents/400/sim2.12.03.26/src/PrimaryGenerator.cc \
  /usr/include/stdc-predef.h \
- /home/murat/Documents/400/sim2/include/PrimaryGenerator.hh \
+ /home/murat/Documents/400/sim2.12.03.26/include/PrimaryGenerator.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4VUserPrimaryGeneratorAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4ParticleGun.hh \
  /usr/local/geant4/11.2.1/include/Geant4/globals.hh \
@@ -286,7 +286,7 @@ CMakeFiles/emulsion.dir/src/PrimaryGenerator.cc.o: \
  /usr/local/geant4/11.2.1/include/Geant4/PTL/Types.hh \
  /usr/local/geant4/11.2.1/include/Geant4/PTL/Utility.hh \
  /usr/include/c++/13/utility /usr/include/c++/13/bits/stl_relops.h \
- /home/murat/Documents/400/sim2/include/RunAction.hh \
+ /home/murat/Documents/400/sim2.12.03.26/include/RunAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4UserRunAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4AnalysisManager.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4GenericAnalysisManager.hh \

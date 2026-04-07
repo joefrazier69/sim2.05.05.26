@@ -1,7 +1,7 @@
 CMakeFiles/emulsion.dir/src/SteppingAction.cc.o: \
- /home/murat/Documents/400/sim2/src/SteppingAction.cc \
+ /home/murat/Documents/400/sim2.12.03.26/src/SteppingAction.cc \
  /usr/include/stdc-predef.h \
- /home/murat/Documents/400/sim2/include/SteppingAction.hh \
+ /home/murat/Documents/400/sim2.12.03.26/include/SteppingAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4UserSteppingAction.hh \
  /usr/local/geant4/11.2.1/include/Geant4/G4ThreeVector.hh \
  /usr/local/geant4/11.2.1/include/Geant4/globals.hh \

@@ -1,6 +1,8 @@
 #include "TrackingAction.hh"
 #include "G4Proton.hh"
 #include "G4Neutron.hh"
+#include "G4Gamma.hh"
+#include "G4Electron.hh"
 #include "G4Track.hh"
 #include "G4ios.hh"
 #include "G4SystemOfUnits.hh"
@@ -15,21 +17,19 @@ void TrackingAction::PreUserTrackingAction(const G4Track* track)
 {
     G4ParticleDefinition* pd = track->GetDefinition();
 
-    // Keep primary neutron — beam particle
+    // Keep neutrons (beam particle)
     if (pd == G4Neutron::NeutronDefinition()) return;
 
-    // Keep ALL protons — both primary and secondary
-    // Secondary protons = recoil protons from n-p scatter
-    if (pd == G4Proton::ProtonDefinition())
-    {
-        G4cout << "[TRACKING] Proton kept alive"
-               << " | parentID=" << track->GetParentID()
-               << " | Ep=" << track->GetKineticEnergy()/MeV << " MeV"
-               << G4endl;
-        return;
-    }
+    // Keep protons (recoil protons from n-p elastic)
+    if (pd == G4Proton::ProtonDefinition()) return;
 
-    // Kill everything else
+    // Keep gammas (primary background + secondary)
+    if (pd == G4Gamma::GammaDefinition()) return;
+
+    // Keep electrons (Compton, photoelectric from gamma background)
+    if (pd == G4Electron::ElectronDefinition()) return;
+
+    // Kill everything else (alpha, ions, e+, etc.)
     const_cast<G4Track*>(track)->SetTrackStatus(fStopAndKill);
 }
 

@@ -3,7 +3,13 @@
 #include "G4EmStandardPhysics_option4.hh"
 #include "G4StepLimiterPhysics.hh"
 #include "G4IonPhysics.hh"
-#include "FTFP_BERT_HP.hh"
+#include "G4HadronPhysicsShielding.hh"
+#include "G4EmExtraPhysics.hh"
+#include "G4DecayPhysics.hh"
+#include "G4RadioactiveDecayPhysics.hh"
+#include "G4HadronElasticPhysicsHP.hh"
+#include "G4StoppingPhysics.hh"
+#include "G4NeutronTrackingCut.hh"
 #include "G4VPhysicsConstructor.hh"
 
 PhysicsList::PhysicsList()
@@ -12,64 +18,68 @@ PhysicsList::PhysicsList()
     SetVerboseLevel(0);
 
     // =========================================================
-    // BASE: FTFP_BERT_HP
+    // SHIELDING-BASED PHYSICS LIST
     // ─────────────────────────────────────────────────────────
-    // FTFP  : Fritiof String Model + Bertini Cascade
-    //         → correct for nucleon-nucleon above ~5 GeV
-    // BERT  : Bertini Intranuclear Cascade
-    //         → correct for hadron-nucleus 0–10 GeV
-    // HP    : High Precision neutron package (ENDF/B data)
-    //         → essential for neutrons below 20 MeV
-    //         → our beam peaks at 12 MeV — HP is mandatory
+    // Built from the same components as the Geant4 "Shielding"
+    // reference list, but assembled manually so we can swap
+    // EM physics to option4 for best proton dE/dx accuracy.
     //
-    // Transfer all constructors EXCEPT EM (replaced by option4)
-    // and IonPhysics (replaced by explicit G4IonPhysics below)
+    // Components:
+    //   G4HadronPhysicsShielding — inelastic hadronic physics
+    //     with HP neutron data (ENDF/B) below 20 MeV
+    //   G4HadronElasticPhysicsHP — elastic scattering with HP
+    //     (critical for n-p elastic recoil protons)
+    //   G4EmStandardPhysics_option4 — best EM (Livermore/Penelope)
+    //   G4EmExtraPhysics — gamma-nuclear, muon-nuclear
+    //   G4DecayPhysics — particle decays
+    //   G4RadioactiveDecayPhysics — radioactive isotope decay
+    //   G4StoppingPhysics — capture at rest (pi-, mu-, etc.)
+    //   G4IonPhysics — ion transport (alpha, Li-7 from boron)
+    //   G4NeutronTrackingCut — kills neutrons below threshold
+    //     after a time limit (prevents infinite thermalization)
+    //   G4StepLimiterPhysics — respects thin layer boundaries
     // =========================================================
-    G4VModularPhysicsList* ftfp = new FTFP_BERT_HP(0);
-    G4int i = 0;
-    const G4VPhysicsConstructor* elem = nullptr;
-    while ((elem = ftfp->GetPhysics(i++)) != nullptr)
-    {
-        G4String name = elem->GetPhysicsName();
 
-        // Skip EM — replaced by option4 below
-        if (name.find("Em") != G4String::npos ||
-            name.find("EM") != G4String::npos) continue;
+    // ── Hadron inelastic (Shielding variant with HP) ──────────
+    RegisterPhysics(new G4HadronPhysicsShielding(0));
 
-        // Skip Ion — replaced by explicit G4IonPhysics below
-        if (name.find("Ion") != G4String::npos) continue;
+    // ── Hadron elastic with HP ────────────────────────────────
+    // Uses NeutronHP elastic data — essential for accurate
+    // n-p elastic scattering below 20 MeV
+    RegisterPhysics(new G4HadronElasticPhysicsHP(0));
 
-        RegisterPhysics(const_cast<G4VPhysicsConstructor*>(elem));
-    }
-
-    // =========================================================
-    // EM PHYSICS: option4 (Livermore + Penelope models)
-    // ─────────────────────────────────────────────────────────
-    // Most accurate proton dE/dx and Bragg peak shape
-    // Uses Livermore model for e-/gamma below 1 GeV
-    // Uses Urban model for multiple scattering
-    // Mandatory for correct proton range in dense emulsion
-    // =========================================================
+    // ── EM PHYSICS: option4 (Livermore + Penelope) ────────────
+    // Most accurate proton dE/dx, Bragg peak, and
+    // gamma interactions (Compton, photoelectric, pair)
     RegisterPhysics(new G4EmStandardPhysics_option4(0));
 
-    // =========================================================
-    // ION PHYSICS
-    // ─────────────────────────────────────────────────────────
-    // Handles transport of nuclear recoils and fragments
-    // from neutron interactions with heavy Ag/Br nuclei
-    // Also covers deuterons, tritons, alphas from spallation
-    // =========================================================
+    // ── Extra EM processes ────────────────────────────────────
+    // Gamma-nuclear and muon-nuclear reactions
+    // Relevant for high-energy gamma background
+    RegisterPhysics(new G4EmExtraPhysics(0));
+
+    // ── Particle decays ───────────────────────────────────────
+    RegisterPhysics(new G4DecayPhysics(0));
+
+    // ── Radioactive decay ─────────────────────────────────────
+    RegisterPhysics(new G4RadioactiveDecayPhysics(0));
+
+    // ── Stopping physics ──────────────────────────────────────
+    // Capture at rest for negative hadrons and muons
+    RegisterPhysics(new G4StoppingPhysics(0));
+
+    // ── Ion physics ───────────────────────────────────────────
+    // Transport of alpha, Li-7, deuterons, tritons
+    // Handles products from 10B(n,α)7Li in boron converter
     RegisterPhysics(new G4IonPhysics(0));
 
-    // =========================================================
-    // STEP LIMITER
-    // ─────────────────────────────────────────────────────────
-    // Prevents Geant4 from taking steps larger than a volume.
-    // Critical for 300 μm thin emulsion layers — without this,
-    // protons can cross a layer in a single step and the
-    // boundary may not be respected properly.
-    // Max step is set in SetCuts() below.
-    // =========================================================
+    // ── Neutron tracking cut ──────────────────────────────────
+    // Kills neutrons that thermalize and bounce around too long
+    // Default: 10 μs time cut — prevents infinite loops
+    RegisterPhysics(new G4NeutronTrackingCut(0));
+
+    // ── Step limiter ──────────────────────────────────────────
+    // Critical for 70 μm thin emulsion layers
     RegisterPhysics(new G4StepLimiterPhysics());
 }
 
@@ -80,28 +90,26 @@ void PhysicsList::SetCuts()
     SetCutsWithDefault();
 
     // =========================================================
-    // PRODUCTION CUTS
+    // PRODUCTION CUTS — tuned for 70 μm emulsion layers
     // ─────────────────────────────────────────────────────────
     // Cut = minimum range a secondary must have to be produced.
-    // Set smaller than the emulsion layer thickness (300 μm)
-    // so that all relevant secondaries are created.
+    // Must be smaller than the thinnest sensitive volume (70 μm).
     //
-    // Proton / ion cuts: 50 μm
-    //   → was 10 μm (designed for old 50 μm geometry)
-    //   → 50 μm is sufficient for 300 μm layers
-    //   → prevents excessive low-energy secondary creation
-    //   → speeds up simulation ~3-5x vs 10 μm cuts
+    // Proton / ion cuts: 10 μm
+    //   → well below the 70 μm layer thickness
+    //   → ensures low-energy recoil protons are tracked
     //
-    // EM cuts: 100 μm
-    //   → electrons/gammas below this range are not tracked
-    //   → appropriate for emulsion, which has no scintillation
+    // EM cuts (e-, e+, gamma): 20 μm
+    //   → must be < 70 μm so Compton electrons from gamma
+    //     background are produced inside emulsion layers
+    //   → 20 μm balances accuracy vs. speed
     // =========================================================
-    SetCutValue(50.0 * um, "proton");
-    SetCutValue(50.0 * um, "deuteron");
-    SetCutValue(50.0 * um, "alpha");
-    SetCutValue(50.0 * um, "GenericIon");
+    SetCutValue(10.0 * um, "proton");
+    SetCutValue(10.0 * um, "deuteron");
+    SetCutValue(10.0 * um, "alpha");
+    SetCutValue(10.0 * um, "GenericIon");
 
-    SetCutValue(100.0 * um, "gamma");
-    SetCutValue(100.0 * um, "e-");
-    SetCutValue(100.0 * um, "e+");
+    SetCutValue(20.0 * um, "gamma");
+    SetCutValue(20.0 * um, "e-");
+    SetCutValue(20.0 * um, "e+");
 }

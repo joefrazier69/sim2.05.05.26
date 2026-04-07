@@ -2,6 +2,8 @@
 #include "SteppingAction.hh"
 #include "RunAction.hh"
 #include "G4Event.hh"
+#include "G4PrimaryVertex.hh"
+#include "G4PrimaryParticle.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
 #include "G4ios.hh"
@@ -39,9 +41,18 @@ void EventAction::EndOfEventAction(const G4Event* event)
     G4double theta_deg = fSteppingAction->GetRecoilProtonAngle()
                          * (180.0 / CLHEP::pi);
 
+    // ── True neutron energy from primary vertex ────────────────
+    G4double En_true = 0.;
+    G4PrimaryVertex* pv = event->GetPrimaryVertex();
+    if (pv) {
+        G4PrimaryParticle* pp = pv->GetPrimary();
+        if (pp) En_true = pp->GetKineticEnergy();
+    }
+
     // ── Fill all observables ──────────────────────────────────
     fRunAction->FillEp         (Ep);
     fRunAction->FillEn         (fSteppingAction->GetReconstructedNeutronEnergy());
+    fRunAction->FillTrueEn     (En_true);
     fRunAction->FillTheta      (theta_deg);
     fRunAction->FillTrackLength(fSteppingAction->GetProtonTrackLength());
     fRunAction->FillEdep       (fSteppingAction->GetProtonEnergyDeposit());
@@ -60,12 +71,9 @@ void EventAction::EndOfEventAction(const G4Event* event)
     fRunAction->FillEndY  (end.y());
     fRunAction->FillEndZ  (end.z());
 
-    // Per-layer track lengths — now 31 layers
-    // Store only the interaction layer and its neighbours
-    // (most protons stop within 1-2 layers)
+    // Per-layer track lengths — 2 emulsion layers
     fRunAction->FillTrackPlate1(fSteppingAction->GetTrackLengthLayer(0));
     fRunAction->FillTrackPlate2(fSteppingAction->GetTrackLengthLayer(1));
-    fRunAction->FillTrackPlate3(fSteppingAction->GetTrackLengthLayer(2));
 
     fRunAction->AddNtupleRow();
 

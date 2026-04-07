@@ -1,190 +1,44 @@
-# ==========================================================
-# vis.mac — NIT EMULSION detector
-# 31 emulsion layers (orange) + 30 plastic bases (blue)
-# + 1 gelatin protection layer (green)
-# Proton tracks in RED
-# ==========================================================
-
+# vis.mac — run with: ./emulsion macros/vis.mac
+# Colours: light-green=gamma, white=neutron, RED=proton, grey=electron
 /run/initialize
 /vis/open TSG
-
 /vis/drawVolume
-/vis/viewer/set/viewpointThetaPhi 70 30
-/vis/viewer/zoom 80
+/vis/viewer/set/viewpointThetaPhi 75 200
+/vis/viewer/zoom 50
 /vis/viewer/set/autoRefresh true
-
-# ----------------------------------------------------------
-# GEOMETRY VISIBILITY
-# World invisible — everything else uses C++ vis attributes
-# set in DetectorConstruction:
-#   EmulsionLayer1-31 : orange solid
-#   PlasticBase1-30   : light blue solid
-#   GelatinLayer      : pale green solid
-# ----------------------------------------------------------
-/vis/geometry/set/visibility World 0 false
-
-# Gelatin — pale green
-/vis/geometry/set/visibility GelatinLayer 0 true
-/vis/geometry/set/colour     GelatinLayer 0 0.8 1.0 0.8 0.9
-/vis/geometry/set/forceSolid GelatinLayer
-
-# Emulsion layers — orange (apply to logical volume, covers all 31)
-/vis/geometry/set/visibility EmulsionLayer1  0 true
-/vis/geometry/set/colour     EmulsionLayer1  0 1.0 0.6 0.0 0.6
+/vis/geometry/set/visibility World          0 false
+/vis/geometry/set/visibility BoronLayer     0 true
+/vis/geometry/set/colour     BoronLayer     0 0.2 0.5 1.0 0.7
+/vis/geometry/set/forceSolid BoronLayer
+/vis/geometry/set/visibility EmulsionLayer1 0 true
+/vis/geometry/set/colour     EmulsionLayer1 0 1.0 0.6 0.0 0.8
 /vis/geometry/set/forceSolid EmulsionLayer1
-/vis/geometry/set/visibility EmulsionLayer2  0 true
-/vis/geometry/set/colour     EmulsionLayer2  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer2
-/vis/geometry/set/visibility EmulsionLayer3  0 true
-/vis/geometry/set/colour     EmulsionLayer3  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer3
-/vis/geometry/set/visibility EmulsionLayer4  0 true
-/vis/geometry/set/colour     EmulsionLayer4  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer4
-/vis/geometry/set/visibility EmulsionLayer5  0 true
-/vis/geometry/set/colour     EmulsionLayer5  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer5
-/vis/geometry/set/visibility EmulsionLayer6  0 true
-/vis/geometry/set/colour     EmulsionLayer6  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer6
-/vis/geometry/set/visibility EmulsionLayer7  0 true
-/vis/geometry/set/colour     EmulsionLayer7  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer7
-/vis/geometry/set/visibility EmulsionLayer8  0 true
-/vis/geometry/set/colour     EmulsionLayer8  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer8
-/vis/geometry/set/visibility EmulsionLayer9  0 true
-/vis/geometry/set/colour     EmulsionLayer9  0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer9
-/vis/geometry/set/visibility EmulsionLayer10 0 true
-/vis/geometry/set/colour     EmulsionLayer10 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer10
-/vis/geometry/set/visibility EmulsionLayer11 0 true
-/vis/geometry/set/colour     EmulsionLayer11 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer11
-/vis/geometry/set/visibility EmulsionLayer12 0 true
-/vis/geometry/set/colour     EmulsionLayer12 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer12
-/vis/geometry/set/visibility EmulsionLayer13 0 true
-/vis/geometry/set/colour     EmulsionLayer13 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer13
-/vis/geometry/set/visibility EmulsionLayer14 0 true
-/vis/geometry/set/colour     EmulsionLayer14 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer14
-/vis/geometry/set/visibility EmulsionLayer15 0 true
-/vis/geometry/set/colour     EmulsionLayer15 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer15
-/vis/geometry/set/visibility EmulsionLayer16 0 true
-/vis/geometry/set/colour     EmulsionLayer16 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer16
-/vis/geometry/set/visibility EmulsionLayer17 0 true
-/vis/geometry/set/colour     EmulsionLayer17 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer17
-/vis/geometry/set/visibility EmulsionLayer18 0 true
-/vis/geometry/set/colour     EmulsionLayer18 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer18
-/vis/geometry/set/visibility EmulsionLayer19 0 true
-/vis/geometry/set/colour     EmulsionLayer19 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer19
-/vis/geometry/set/visibility EmulsionLayer20 0 true
-/vis/geometry/set/colour     EmulsionLayer20 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer20
-/vis/geometry/set/visibility EmulsionLayer21 0 true
-/vis/geometry/set/colour     EmulsionLayer21 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer21
-/vis/geometry/set/visibility EmulsionLayer22 0 true
-/vis/geometry/set/colour     EmulsionLayer22 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer22
-/vis/geometry/set/visibility EmulsionLayer23 0 true
-/vis/geometry/set/colour     EmulsionLayer23 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer23
-/vis/geometry/set/visibility EmulsionLayer24 0 true
-/vis/geometry/set/colour     EmulsionLayer24 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer24
-/vis/geometry/set/visibility EmulsionLayer25 0 true
-/vis/geometry/set/colour     EmulsionLayer25 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer25
-/vis/geometry/set/visibility EmulsionLayer26 0 true
-/vis/geometry/set/colour     EmulsionLayer26 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer26
-/vis/geometry/set/visibility EmulsionLayer27 0 true
-/vis/geometry/set/colour     EmulsionLayer27 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer27
-/vis/geometry/set/visibility EmulsionLayer28 0 true
-/vis/geometry/set/colour     EmulsionLayer28 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer28
-/vis/geometry/set/visibility EmulsionLayer29 0 true
-/vis/geometry/set/colour     EmulsionLayer29 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer29
-/vis/geometry/set/visibility EmulsionLayer30 0 true
-/vis/geometry/set/colour     EmulsionLayer30 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer30
-/vis/geometry/set/visibility EmulsionLayer31 0 true
-/vis/geometry/set/colour     EmulsionLayer31 0 1.0 0.6 0.0 0.6
-/vis/geometry/set/forceSolid EmulsionLayer31
-
-# Plastic bases — light blue (representative sample)
-/vis/geometry/set/visibility PlasticBase1  0 true
-/vis/geometry/set/colour     PlasticBase1  0 0.6 0.8 1.0 0.4
+/vis/geometry/set/visibility PlasticBase1   0 true
+/vis/geometry/set/colour     PlasticBase1   0 0.5 0.7 1.0 0.4
 /vis/geometry/set/forceSolid PlasticBase1
-/vis/geometry/set/visibility PlasticBase5  0 true
-/vis/geometry/set/colour     PlasticBase5  0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase5
-/vis/geometry/set/visibility PlasticBase10 0 true
-/vis/geometry/set/colour     PlasticBase10 0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase10
-/vis/geometry/set/visibility PlasticBase15 0 true
-/vis/geometry/set/colour     PlasticBase15 0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase15
-/vis/geometry/set/visibility PlasticBase20 0 true
-/vis/geometry/set/colour     PlasticBase20 0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase20
-/vis/geometry/set/visibility PlasticBase25 0 true
-/vis/geometry/set/colour     PlasticBase25 0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase25
-/vis/geometry/set/visibility PlasticBase30 0 true
-/vis/geometry/set/colour     PlasticBase30 0 0.6 0.8 1.0 0.4
-/vis/geometry/set/forceSolid PlasticBase30
-
-# Axes — 5mm size fits total stack of ~15mm
-#/vis/scene/add/axes 0 0 0 5 mm
-
-# ----------------------------------------------------------
-# TRAJECTORIES — protons only, red
-# ----------------------------------------------------------
+/vis/geometry/set/visibility EmulsionLayer2 0 true
+/vis/geometry/set/colour     EmulsionLayer2 0 1.0 0.6 0.0 0.8
+/vis/geometry/set/forceSolid EmulsionLayer2
 /tracking/storeTrajectory 1
 /vis/scene/add/trajectories smooth rich
-/vis/scene/endOfEventAction accumulate 200
-
+/vis/scene/endOfEventAction accumulate 500
 /vis/modeling/trajectories/create/drawByParticleID
+/vis/modeling/trajectories/drawByParticleID-0/set gamma lightgreen
+/vis/modeling/trajectories/drawByParticleID-0/default/setLineWidth 1
+/vis/modeling/trajectories/drawByParticleID-0/set neutron white
+/vis/modeling/trajectories/drawByParticleID-0/default/setLineWidth 3
 /vis/modeling/trajectories/drawByParticleID-0/set proton red
 /vis/modeling/trajectories/drawByParticleID-0/default/setDrawStepPts true
-/vis/modeling/trajectories/drawByParticleID-0/default/setStepPtsSize  4
-/vis/modeling/trajectories/drawByParticleID-0/default/setLineWidth     3
-
-# Filter everything except protons
+/vis/modeling/trajectories/drawByParticleID-0/default/setStepPtsSize  15
+/vis/modeling/trajectories/drawByParticleID-0/default/setLineWidth     4
+/vis/modeling/trajectories/drawByParticleID-0/set e- grey
+/vis/modeling/trajectories/drawByParticleID-0/default/setLineWidth 1
+# Filter OUT unwanted particles
 /vis/filtering/trajectories/create/particleFilter
-/vis/filtering/trajectories/particleFilter-0/add neutron
-/vis/filtering/trajectories/particleFilter-0/add gamma
-/vis/filtering/trajectories/particleFilter-0/add e-
 /vis/filtering/trajectories/particleFilter-0/add e+
 /vis/filtering/trajectories/particleFilter-0/add alpha
 /vis/filtering/trajectories/particleFilter-0/add GenericIon
-
-/run/beamOn 100000
+/vis/filtering/trajectories/particleFilter-0/invert true
+# Events
+/run/beamOn 10000
 /vis/viewer/flush
-
-# ==========================================================
-# EXPECTED VIEW:
-#   Orange slabs  = 31 NIT emulsion layers (300 μm each)
-#   Light blue    = plastic triacetate bases (200 μm each)
-#   Pale green    = gelatin protection (1 μm, front)
-#   RED tracks    = recoil proton tracks in emulsion
-#   Total stack   = ~15.3 mm along Z axis
-#   Beam enters   : from -Z, travels +Z
-#
-# INTERACTIVE COMMANDS:
-#   /vis/viewer/zoom 200          ← zoom in to single layer
-#   /vis/viewer/set/viewpointThetaPhi 90 0  ← side view
-#   /vis/viewer/set/viewpointThetaPhi 0  0  ← beam view
-# ==========================================================
