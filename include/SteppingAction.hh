@@ -17,7 +17,7 @@ public:
     // ── Proton kinematics ─────────────────────────────────────
     G4double      GetRecoilProtonEnergy()          const { return fRecoilProtonEnergy; }
     G4double      GetRecoilProtonAngle()           const { return fRecoilProtonAngle; }
-    G4double      GetReconstructedNeutronEnergy()  const { return fReconstructedNeutronEnergy; }
+    G4double      GetReconstructedNeutronEnergy()   const { return fReconstructedNeutronEnergy; }
 
     // ── Track geometry ────────────────────────────────────────
     G4double      GetProtonTrackLength()           const { return fProtonTrackLength; }
@@ -28,50 +28,54 @@ public:
     // ── Energy deposition ─────────────────────────────────────
     G4double      GetTotalEnergyDeposit()          const { return fTotalEnergyDeposit; }
     G4double      GetProtonEnergyDeposit()         const { return fProtonEnergyDeposit; }
+    G4double      GetNITEnergyDeposit()            const { return fNITEnergyDeposit; }
+    G4double      GetOPERAEnergyDeposit()          const { return fOPERAEnergyDeposit; }
 
     // ── Bragg peak ────────────────────────────────────────────
     G4double      GetMaxdEdx()                     const { return fMaxdEdx; }
     G4ThreeVector GetBraggPeakPosition()           const { return fBraggPeakPosition; }
 
-    // ── Per-layer track lengths (2 emulsion layers) ───────────
+    // ── Per-layer track lengths (4 emulsion layers) ───────────
+    //    0=NIT1, 1=OPERA1, 2=OPERA2, 3=NIT2
     G4double      GetTrackLengthLayer(G4int i)     const {
-        if (i >= 0 && i < 2) return fTrackLengthLayer[i];
+        if (i >= 0 && i < 4) return fTrackLengthLayer[i];
         return 0.;
     }
 
     // ── Flags ─────────────────────────────────────────────────
     G4bool        GetNPElasticOccurred()           const { return fNPElasticOccurred; }
-    G4bool        GetProtonCreatedInEmulsion()      const { return fProtonCreatedInEmulsion; }
+    G4bool        GetProtonCreatedInEmulsion()     const { return fProtonCreatedInEmulsion; }
     G4int         GetInteractionLayer()            const { return fInteractionLayer; }
+    G4bool        GetProtonInNIT()                 const { return fProtonInNIT; }
+    G4bool        GetProtonInOPERA()               const { return fProtonInOPERA; }
 
 private:
-    // Kinematics
     G4double      fRecoilProtonEnergy;
     G4double      fRecoilProtonAngle;
     G4double      fReconstructedNeutronEnergy;
 
-    // Track geometry
     G4double      fProtonTrackLength;
     G4ThreeVector fProtonStartPoint;
     G4ThreeVector fProtonEndPoint;
     G4ThreeVector fProtonDirection;
 
-    // Energy deposition
     G4double      fTotalEnergyDeposit;
     G4double      fProtonEnergyDeposit;
+    G4double      fNITEnergyDeposit;
+    G4double      fOPERAEnergyDeposit;
 
-    // Bragg peak
     G4double      fMaxdEdx;
     G4ThreeVector fBraggPeakPosition;
 
-    // Per-layer track lengths — 2 emulsion layers (0-based)
-    G4double      fTrackLengthLayer[2];
+    // 0=NIT1, 1=OPERA1, 2=OPERA2, 3=NIT2
+    G4double      fTrackLengthLayer[4];
 
-    // Flags
     G4bool        fNPElasticOccurred;
     G4bool        fProtonCreatedInEmulsion;
     G4bool        fProtonStartSet;
-    G4int         fInteractionLayer;   // 0-based: 0=layer1, 1=layer2
+    G4int         fInteractionLayer;
+    G4bool        fProtonInNIT;
+    G4bool        fProtonInOPERA;
 };
 
 #endif

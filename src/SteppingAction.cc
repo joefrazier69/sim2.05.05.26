@@ -28,21 +28,30 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
     G4String volName = prePoint->GetPhysicalVolume()->GetName();
 
     // =========================================================
-    // Check if current step is inside an emulsion layer
-    // Volumes named: "EmulsionLayer1", "EmulsionLayer2"
+    // Volume identification
+    //   NITLayer1, NITLayer2, EmulsionLayer1, EmulsionLayer2
     // =========================================================
-    G4bool inEmulsion = (volName.find("EmulsionLayer") != std::string::npos);
+    G4bool inNIT   = (volName.find("NITLayer") != std::string::npos);
+    G4bool inOPERA = (volName.find("EmulsionLayer") != std::string::npos);
+    G4bool inEmulsion = (inNIT || inOPERA);
 
+    // Layer index: 0=NIT1, 1=OPERA1, 2=OPERA2, 3=NIT2
     G4int layerIndex = -1;
-    if (inEmulsion)
+    if (inNIT)
+    {
+        G4String numStr = volName.substr(8);
+        G4int num = std::stoi(numStr);
+        layerIndex = (num == 1) ? 0 : 3;
+    }
+    else if (inOPERA)
     {
         G4String numStr = volName.substr(13);
-        layerIndex = std::stoi(numStr) - 1;
-        if (layerIndex < 0 || layerIndex >= 2) layerIndex = -1;
+        G4int num = std::stoi(numStr);
+        layerIndex = (num == 1) ? 1 : 2;
     }
 
     // =========================================================
-    // 1. ENERGY DEPOSITION in emulsion
+    // 1. ENERGY DEPOSITION in emulsion layers
     // =========================================================
     if (inEmulsion)
     {
@@ -50,6 +59,8 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
         if (edep > 0.)
         {
             fTotalEnergyDeposit += edep;
+            if (inNIT)   fNITEnergyDeposit   += edep;
+            if (inOPERA) fOPERAEnergyDeposit += edep;
 
             if (particle == G4Proton::ProtonDefinition())
             {
@@ -72,7 +83,7 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
     }
 
     // =========================================================
-    // 2. RECOIL PROTON TRACKING
+    // 2. RECOIL PROTON TRACKING (n-p elastic)
     // =========================================================
     if (particle == G4Proton::ProtonDefinition())
     {
@@ -81,21 +92,19 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
             const G4VProcess* creator = track->GetCreatorProcess();
             G4String proc = creator ? creator->GetProcessName() : "PRIMARY";
 
-            // Print ALL secondary protons for diagnosis
-            G4cout << "[PROTON BORN] proc=" << proc
-                   << " | vol=" << volName
-                   << " | Ep=" << track->GetKineticEnergy()/MeV << " MeV"
-                   << " | parentID=" << track->GetParentID()
-                   << G4endl;
+            //G4cout << "[PROTON BORN] proc=" << proc
+                   //<< " | vol=" << volName
+                   //<< " | Ep=" << track->GetKineticEnergy()/MeV << " MeV"
+                   //<< " | parentID=" << track->GetParentID()
+                   //<< G4endl;
 
-            // Accept ONLY protons from n-p elastic scattering
-            // Rejects nuclear reaction protons from C(n,p), N(n,p), O(n,p) etc.
-            if (track->GetParentID() > 0 && proc == "hadElastic")
+            if (track->GetParentID() > 0 && proc == "hadElastic" && inEmulsion)
             {
                 fNPElasticOccurred       = true;
-                fProtonCreatedInEmulsion  = true;
-                fInteractionLayer         = (layerIndex >= 0)
-                                            ? layerIndex : 0;
+                fProtonCreatedInEmulsion = true;
+                fInteractionLayer        = layerIndex;
+                fProtonInNIT             = inNIT;
+                fProtonInOPERA           = inOPERA;
 
                 fRecoilProtonEnergy = track->GetKineticEnergy();
 
@@ -115,14 +124,14 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
             }
         }
 
-        // Accumulate track length in emulsion steps only
+        // Accumulate track length in emulsion
         if (fProtonCreatedInEmulsion && inEmulsion)
         {
             G4double stepLen = step->GetStepLength();
             fProtonTrackLength += stepLen;
             fProtonEndPoint = step->GetPostStepPoint()->GetPosition();
 
-            if (layerIndex >= 0 && layerIndex < 2)
+            if (layerIndex >= 0 && layerIndex < 4)
                 fTrackLengthLayer[layerIndex] += stepLen;
         }
     }
@@ -137,15 +146,21 @@ void SteppingAction::Reset()
     fProtonStartPoint           = G4ThreeVector(0.,0.,0.);
     fProtonEndPoint             = G4ThreeVector(0.,0.,0.);
     fProtonDirection            = G4ThreeVector(0.,0.,0.);
+    fProtonStartSet             = false;
+    fProtonInNIT                = false;
+    fProtonInOPERA              = false;
+
     fTotalEnergyDeposit         = 0.;
     fProtonEnergyDeposit        = 0.;
+    fNITEnergyDeposit           = 0.;
+    fOPERAEnergyDeposit         = 0.;
     fMaxdEdx                    = 0.;
     fBraggPeakPosition          = G4ThreeVector(0.,0.,0.);
+
     fNPElasticOccurred          = false;
     fProtonCreatedInEmulsion    = false;
-    fProtonStartSet             = false;
     fInteractionLayer           = -1;
 
-    for (G4int i = 0; i < 2; i++)
+    for (G4int i = 0; i < 4; i++)
         fTrackLengthLayer[i] = 0.;
 }

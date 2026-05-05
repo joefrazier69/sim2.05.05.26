@@ -6,4 +6,4 @@
 
 /run/numberOfThreads 8
 /run/initialize
-/run/beamOn 10000000
+/run/beamOn 50000000

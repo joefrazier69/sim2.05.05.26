@@ -4,7 +4,7 @@
 /vis/open TSG
 /vis/drawVolume
 /vis/viewer/set/viewpointThetaPhi 75 200
-/vis/viewer/zoom 50
+/vis/viewer/zoom 200
 /vis/viewer/set/autoRefresh true
 /vis/geometry/set/visibility World          0 false
 /vis/geometry/set/visibility BoronLayer     0 true
@@ -40,5 +40,5 @@
 /vis/filtering/trajectories/particleFilter-0/add GenericIon
 /vis/filtering/trajectories/particleFilter-0/invert true
 # Events
-/run/beamOn 10000
+/run/beamOn 100
 /vis/viewer/flush

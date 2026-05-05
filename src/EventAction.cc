@@ -1,6 +1,7 @@
 #include "EventAction.hh"
 #include "SteppingAction.hh"
 #include "RunAction.hh"
+
 #include "G4Event.hh"
 #include "G4PrimaryVertex.hh"
 #include "G4PrimaryParticle.hh"
@@ -12,6 +13,8 @@ EventAction::EventAction(SteppingAction* sa, RunAction* ra)
     : G4UserEventAction(),
       fNTotalEvents(0),
       fNElasticEvents(0),
+      fNElasticNIT(0),
+      fNElasticOPERA(0),
       fSteppingAction(sa),
       fRunAction(ra)
 {}
@@ -26,22 +29,9 @@ void EventAction::BeginOfEventAction(const G4Event*)
 
 void EventAction::EndOfEventAction(const G4Event* event)
 {
-    G4bool npElastic  = fSteppingAction->GetNPElasticOccurred();
-    G4bool inEmulsion = fSteppingAction->GetProtonCreatedInEmulsion();
-    G4double Ep       = fSteppingAction->GetRecoilProtonEnergy();
-
-    // Only fill ROOT if a valid n-p elastic scatter occurred
-    // inside an emulsion layer
-    if (!npElastic || !inEmulsion || Ep <= 0.) return;
-
-    fNElasticEvents++;
-
     if (!fRunAction) return;
 
-    G4double theta_deg = fSteppingAction->GetRecoilProtonAngle()
-                         * (180.0 / CLHEP::pi);
-
-    // ── True neutron energy from primary vertex ────────────────
+    // True neutron energy from primary vertex
     G4double En_true = 0.;
     G4PrimaryVertex* pv = event->GetPrimaryVertex();
     if (pv) {
@@ -49,7 +39,20 @@ void EventAction::EndOfEventAction(const G4Event* event)
         if (pp) En_true = pp->GetKineticEnergy();
     }
 
-    // ── Fill all observables ──────────────────────────────────
+    G4bool npElastic  = fSteppingAction->GetNPElasticOccurred();
+    G4bool inEmulsion = fSteppingAction->GetProtonCreatedInEmulsion();
+    G4double Ep       = fSteppingAction->GetRecoilProtonEnergy();
+
+    if (!npElastic || !inEmulsion || Ep <= 0.) return;
+
+    fNElasticEvents++;
+    if (fSteppingAction->GetProtonInNIT())   fNElasticNIT++;
+    if (fSteppingAction->GetProtonInOPERA()) fNElasticOPERA++;
+
+    G4double theta_deg = fSteppingAction->GetRecoilProtonAngle()
+                         * (180.0 / CLHEP::pi);
+
+    // Fill all observables
     fRunAction->FillEp         (Ep);
     fRunAction->FillEn         (fSteppingAction->GetReconstructedNeutronEnergy());
     fRunAction->FillTrueEn     (En_true);
@@ -58,10 +61,9 @@ void EventAction::EndOfEventAction(const G4Event* event)
     fRunAction->FillEdep       (fSteppingAction->GetProtonEnergyDeposit());
     fRunAction->FillMaxdEdx    (fSteppingAction->GetMaxdEdx());
 
-    // Interaction layer (0-based → stored as 1-based in ROOT)
+    // Layer: 0=NIT1, 1=OPERA1, 2=OPERA2, 3=NIT2
     fRunAction->FillInteractionPlate(fSteppingAction->GetInteractionLayer());
 
-    // Vertex and endpoint positions
     G4ThreeVector start = fSteppingAction->GetProtonStartPoint();
     G4ThreeVector end   = fSteppingAction->GetProtonEndPoint();
     fRunAction->FillStartX(start.x());
@@ -71,23 +73,33 @@ void EventAction::EndOfEventAction(const G4Event* event)
     fRunAction->FillEndY  (end.y());
     fRunAction->FillEndZ  (end.z());
 
-    // Per-layer track lengths — 2 emulsion layers
-    fRunAction->FillTrackPlate1(fSteppingAction->GetTrackLengthLayer(0));
-    fRunAction->FillTrackPlate2(fSteppingAction->GetTrackLengthLayer(1));
+    // Per-layer track lengths
+    fRunAction->FillTrackNIT1  (fSteppingAction->GetTrackLengthLayer(0));
+    fRunAction->FillTrackOPERA1(fSteppingAction->GetTrackLengthLayer(1));
+    fRunAction->FillTrackOPERA2(fSteppingAction->GetTrackLengthLayer(2));
+    fRunAction->FillTrackNIT2  (fSteppingAction->GetTrackLengthLayer(3));
+
+    // NIT vs OPERA energy deposits
+    fRunAction->FillNITEdep  (fSteppingAction->GetNITEnergyDeposit());
+    fRunAction->FillOPERAEdep(fSteppingAction->GetOPERAEnergyDeposit());
+
+    // Emulsion type flags
+    fRunAction->FillProtonInNIT  (fSteppingAction->GetProtonInNIT()   ? 1 : 0);
+    fRunAction->FillProtonInOPERA(fSteppingAction->GetProtonInOPERA() ? 1 : 0);
 
     fRunAction->AddNtupleRow();
 
-    // ── Print every 1000 events ───────────────────────────────
+    // Print every 1000 events
     G4int evID = event->GetEventID();
     if (evID % 1000 == 0)
     {
-        G4double eff = 100. * fNElasticEvents / (G4double)fNTotalEvents;
+        G4double eff = (fNTotalEvents > 0)
+            ? 100. * fNElasticEvents / (G4double)fNTotalEvents : 0.;
+
         G4cout << "[Event " << evID << "]"
-               << "  Layer=" << fSteppingAction->GetInteractionLayer() + 1
-               << "  Ep="   << Ep/MeV                                  << " MeV"
-               << "  θ="    << theta_deg                               << " deg"
-               << "  L="    << fSteppingAction->GetProtonTrackLength()/mm << " mm"
-               << "  Eff="  << eff                                     << "%"
+               << "  n-p(OPERA)=" << fNElasticOPERA
+               << "  n-p(NIT)="   << fNElasticNIT
+               << "  Eff="        << eff << "%"
                << G4endl;
     }
 }

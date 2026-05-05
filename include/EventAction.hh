@@ -17,9 +17,10 @@ public:
     void BeginOfEventAction(const G4Event* event) override;
     void EndOfEventAction  (const G4Event* event) override;
 
-    // Running totals for efficiency tracking
     G4int fNTotalEvents;
     G4int fNElasticEvents;
+    G4int fNElasticNIT;
+    G4int fNElasticOPERA;
 
 private:
     SteppingAction* fSteppingAction;
